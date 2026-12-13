@@ -18,17 +18,18 @@
 :root{color-scheme:light;--blue:#1b3f8f;--ink:#fff;--ok:#1f9e5a;--pass:#e8662a;--paper:#f4f1ea}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
+html{background:#1c1340}
 body{background:#1c1340;color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .scr.on{display:flex}
 </style>
 </head>
 <body>
 
 <style>
-#home{background:#1c1340;background-image:radial-gradient(circle at 15% 10%,rgba(255,92,138,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(64,140,255,.35),transparent 45%),radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:auto,auto,22px 22px;align-items:center;justify-content:center;gap:26px;text-align:center;padding:24px 20px;overflow:auto}
+#home{background:#1c1340;background-image:radial-gradient(circle at 15% 10%,rgba(255,92,138,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(64,140,255,.35),transparent 45%),radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:auto,auto,22px 22px;align-items:center;justify-content:center;gap:26px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(20px,env(safe-area-inset-left));overflow:auto}
 #home h1{font-family:"Lilita One",Archivo,sans-serif;font-weight:400;font-size:clamp(52px,14vw,92px);margin:0 0 14px;line-height:.9;color:#ffd23f;text-shadow:0 5px 0 #ff5c8a,0 10px 0 rgba(0,0,0,.25);transform:rotate(-4deg);letter-spacing:.01em}
 #home .sub{margin:4px 0 0;font-weight:800;font-size:15px;letter-spacing:.04em;color:rgba(255,255,255,.75)}
 .packs{display:flex;flex-wrap:wrap;gap:24px 20px;justify-content:center}
@@ -111,7 +112,7 @@ button{font:inherit;cursor:pointer}
 </section>
 
 <style>
-#end{background:var(--paper);color:#1a1f2b;padding:24px 20px;overflow:auto;align-items:center}
+#end{background:var(--paper);color:#1a1f2b;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(20px,env(safe-area-inset-left));overflow:auto;align-items:center}
 #end .wrap{width:100%;max-width:520px}
 #end h2{font-weight:900;font-size:clamp(48px,14vw,88px);margin:0;color:var(--blue);line-height:1}
 #end .lbl{margin:0 0 16px;opacity:.7}
@@ -121,14 +122,15 @@ button{font:inherit;cursor:pointer}
 #again{width:100%;background:var(--blue);color:#fff;border:0;border-radius:14px;font-weight:800;font-size:20px;min-height:56px}
 </style>
 <style>
-#hist{background:var(--paper);color:#1a1f2b;overflow:auto;padding:16px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left))}
-#hist .top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:640px;width:100%;margin:0 auto 12px}
+#hist{background:var(--paper);color:#1a1f2b;overflow:auto;padding:0 max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(20px,env(safe-area-inset-left))}
+#hist .top{position:sticky;top:0;padding:calc(env(safe-area-inset-top) + 12px) 0 10px;background:var(--paper);z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:640px;width:100%;margin:0 auto 12px}
 #hist h2{margin:0;font-weight:900;font-size:28px;color:var(--blue)}
 #hist .top button{border-radius:999px;min-height:44px;padding:6px 16px;font-weight:800;font-size:15px}
 #hback{background:var(--blue);color:#fff;border:0}#hclear{background:transparent;color:#c0392b;border:2px solid #c0392b}
 #hlist{max-width:640px;width:100%;margin:0 auto}
 .g{border-bottom:1px solid #ddd6c8;padding:12px 0}
-.g>button{all:unset;display:flex;justify-content:space-between;width:100%;cursor:pointer;font-weight:800;gap:10px;min-height:32px;align-items:center}
+.g>.gh{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;width:100%;cursor:pointer;font-weight:800;gap:10px;min-height:32px;align-items:center}
+.g .gh>span:first-child{flex:1;min-width:0}
 .g small{font-weight:500;opacity:.65}
 .g ul{list-style:none;padding:0;margin:8px 0 0;columns:2;column-gap:16px;display:none}
 .g.open ul{display:block}
@@ -201,7 +203,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v2.2";$("ver").textContent=VER;
+const VER="v2.3";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -278,7 +280,7 @@ function hRender(){
   if(!a.length){const p=document.createElement("p");p.className="empty";p.textContent="No games yet. Play a round and it'll show up here.";el.appendChild(p);return}
   a.forEach((g,k)=>{
     const box=document.createElement("div");box.className="g";
-    const b=document.createElement("button"),l=document.createElement("span"),r=document.createElement("span");
+    const b=document.createElement("button"),l=document.createElement("span"),r=document.createElement("span");b.className="gh";r.style.whiteSpace="nowrap";
     const dt=new Date(g.d);l.textContent=dt.toLocaleDateString(undefined,{month:"short",day:"numeric"})+", "+dt.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
     const sm=document.createElement("small");sm.textContent="  "+(g.p?g.p+" · ":"")+(g.len>=120?"2 min":g.len+" sec")+(g.e?" · ended early":"");l.appendChild(sm);
     r.textContent=g.s+" / "+g.n+" correct";b.append(l,r);
