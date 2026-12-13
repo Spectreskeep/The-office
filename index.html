@@ -31,8 +31,8 @@ button{font:inherit;cursor:pointer}
 <div id="strip" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;height:11px;z-index:2147483647;pointer-events:none;background-color:#1c1340;-webkit-background-clip:text;background-clip:text"></div>
 
 <style>
-#home{background:#1c1340;background-image:radial-gradient(circle at 15% 10%,rgba(255,92,138,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(64,140,255,.35),transparent 45%);align-items:center;justify-content:center;gap:26px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(20px,env(safe-area-inset-left));overflow:hidden}
-#home::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:22px 22px;}
+#home{background:#1c1340;background-image:linear-gradient(#1c1340,rgba(28,19,64,0) 160px),radial-gradient(circle at 15% 22%,rgba(255,92,138,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(64,140,255,.35),transparent 45%);align-items:center;justify-content:center;gap:26px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(20px,env(safe-area-inset-left));overflow:hidden}
+#home::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:22px 22px;-webkit-mask-image:linear-gradient(transparent,#000 140px);mask-image:linear-gradient(transparent,#000 140px)}
 #home>*{position:relative}
 #home>.ver{position:absolute}
 #home h1{font-family:"Lilita One",Archivo,sans-serif;font-weight:400;font-size:clamp(52px,14vw,92px);margin:0 0 14px;line-height:.9;color:#ffd23f;text-shadow:0 5px 0 #ff5c8a,0 10px 0 rgba(0,0,0,.25);transform:rotate(-4deg);letter-spacing:.01em}
@@ -212,7 +212,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v2.7";$("ver").textContent=VER;
+const VER="v2.8";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
