@@ -112,7 +112,13 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
                   completionHandler: @escaping (URL?) -> Void) {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let dest = dir.appendingPathComponent(suggestedFilename.isEmpty ? "heads-up.mp4" : suggestedFilename)
+        var name = suggestedFilename.isEmpty ? "heads-up" : suggestedFilename
+        if (name as NSString).pathExtension.isEmpty {
+            // Blob downloads can arrive without an extension; Photos needs one to recognize the video.
+            let mime = response.mimeType ?? ""
+            name += mime.contains("webm") ? ".webm" : mime.contains("quicktime") ? ".mov" : ".mp4"
+        }
+        let dest = dir.appendingPathComponent(name)
         downloadFile = dest
         completionHandler(dest)
     }
