@@ -10,15 +10,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Heads Up">
-<meta name="theme-color" content="#101218">
+<meta name="theme-color" content="#1c1340">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--blue:#1b3f8f;--ink:#fff;--ok:#1f9e5a;--pass:#e8662a;--paper:#f4f1ea}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:#101218;color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{background:#1c1340;color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -28,21 +28,27 @@ button{font:inherit;cursor:pointer}
 <body>
 
 <style>
-#home{background:#101218;align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px}
-#home h1{font-weight:900;font-size:clamp(36px,9vw,64px);margin:0;letter-spacing:-.02em;line-height:1}
-#home .sub{margin:0;opacity:.8}
-.packs{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
-.pack{position:relative;width:156px;height:156px;outline:2px solid rgba(255,255,255,.9);outline-offset:-2px;border:0;border-radius:16px;color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;font-weight:900;font-size:24px;line-height:1.05;box-shadow:5px 5px 0 -1px rgba(255,255,255,.55),10px 10px 0 -2px rgba(255,255,255,.25)}
-.pack small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-top:6px}
-.pack .tag{position:absolute;top:10px;left:12px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.8}
-.pack.soon{background:transparent;border:2px dashed rgba(255,255,255,.45);box-shadow:none;color:rgba(255,255,255,.7);font-size:16px;justify-content:center;text-align:center;cursor:default}
+#home{background:#1c1340;background-image:radial-gradient(circle at 15% 10%,rgba(255,92,138,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(64,140,255,.35),transparent 45%),radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:auto,auto,22px 22px;align-items:center;justify-content:center;gap:26px;text-align:center;padding:24px 20px;overflow:auto}
+#home h1{font-family:"Lilita One",Archivo,sans-serif;font-weight:400;font-size:clamp(52px,14vw,92px);margin:0 0 14px;line-height:.9;color:#ffd23f;text-shadow:0 5px 0 #ff5c8a,0 10px 0 rgba(0,0,0,.25);transform:rotate(-4deg);letter-spacing:.01em}
+#home .sub{margin:4px 0 0;font-weight:800;font-size:15px;letter-spacing:.04em;color:rgba(255,255,255,.75)}
+.packs{display:flex;flex-wrap:wrap;gap:24px 20px;justify-content:center}
+.pack{position:relative;width:min(150px,40vw);height:min(150px,40vw);border:0;padding:0;border-radius:22px;background:#fff;color:#1a1f2b;text-align:left;overflow:hidden;box-shadow:7px 7px 0 #ffd23f,14px 14px 0 #ff5c8a;transform:rotate(-2deg);transition:transform .15s}
+.pack:active{transform:rotate(-2deg) scale(.95)}
+.pack .art{height:62%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.pack .art svg{width:100%;height:100%;display:block}
+.pack .lbl{padding:8px 12px;font-family:"Lilita One",Archivo,sans-serif;font-size:22px;line-height:1}
+.pack small{display:block;font-family:Archivo,sans-serif;font-weight:700;font-size:12px;color:#6b6f7b;margin-top:4px}
+.pack .tag{position:absolute;top:9px;left:10px;font-size:11px;font-weight:900;background:#ffd23f;color:#1a1f2b;border-radius:999px;padding:3px 8px;z-index:1}
+.pack.soon{background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.3);box-shadow:none;transform:none;color:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:14px;text-align:center}
+.pack.soon b{font-size:40px;line-height:1;font-weight:400}
 #home .row{display:flex;gap:10px}
-@media (orientation:landscape) and (max-height:540px){#home{gap:12px;padding-block:10px}#home h1{font-size:34px}#home .sub{display:none}.pack{width:124px;height:124px;font-size:20px}}
+#histbtn{background:#ffd23f;color:#1a1f2b;border:0;border-radius:999px;padding:10px 24px;min-height:46px;font-weight:900;font-size:16px;box-shadow:0 4px 0 #c9a21f}
+#home .ver{color:#fff}
+@media (orientation:landscape) and (max-height:540px){#home{gap:14px;padding-block:10px}#home h1{font-size:46px}#home .sub{display:none}.pack{width:128px;height:128px}.pack .lbl{font-size:17px;padding:6px 10px}.pack small{font-size:11px}}
 #sback{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 16px;min-height:40px;font-weight:800}
 </style>
 <section id="home" class="scr on">
-  <h1>Heads Up</h1>
-  <p class="sub">Pick a pack</p>
+  <div><h1>Heads Up!</h1><p class="sub">Pick a pack</p></div>
   <div class="packs" id="packs"></div>
   <div class="row"><button id="histbtn" class="recbtn">History</button></div>
   <p class="ver" id="ver"></p>
@@ -151,7 +157,7 @@ button{font:inherit;cursor:pointer}
 
 <script>
 {
-const PACKS=[{id:"office",name:"The Office",tag:"TV",color:"#2a5bd7",words:["Michael Scott", "Dwight Schrute", "Jim Halpert", "Pam Beesly", "Ryan Howard", "Andy Bernard", "Angela Martin", "Kevin Malone", "Oscar Martinez", "Stanley Hudson", "Phyllis Vance", "Meredith Palmer", "Creed Bratton", "Kelly Kapoor", "Toby Flenderson", "Darryl Philbin", "Erin Hannon", "Jan Levinson", "Holly Flax", "Gabe Lewis", "Robert California", "Nellie Bertram", "David Wallace", "Roy Anderson", "Karen Filippelli", "Mose Schrute", "Todd Packer", "Bob Vance", "Deangelo Vickers", "Charles Miner", "Jo Bennett", "Hank the security guard", "The Senator", "Pete", "Clark", "Nate", "Cathy", "Cece", "Big Tuna", "Nard Dog", "Prison Mike", "Date Mike", "Michael Scarn", "Michael Klump", "Goldenface", "Sprinkles", "Scranton", "Dunder Mifflin", "Sabre", "Schrute Farms", "Vance Refrigeration", "The warehouse", "The break room", "The annex", "Conference room", "Reception desk", "Michael's office", "The parking lot", "Chili's", "Hooters", "Poor Richard's", "Cooper's", "Stamford", "Utica", "Nashua", "Buffalo", "Corporate in New York", "Cornell", "Florida", "Michael Scott Paper Company", "Prince Family Paper", "Staples", "Lake Scranton", "The roof", "World's Best Boss mug", "Dundie award", "Jim's teapot", "Stapler in Jell-O", "Dwight's bobblehead", "Schrute Bucks", "Stanley Nickels", "Beets", "Serenity candles", "Plasma TV", "George Foreman grill", "Michael's toupee", "Kevin's chili", "M&Ms", "Pretzels", "Crossword puzzle", "Nunchucks", "Ninja stars", "Pepper spray", "Fax machine", "Copier", "Shredder", "Paper", "Printer", "Golden ticket", "Sippy cup", "Pam's watercolors", "Cat in a filing cabinet", "Hay bales", "Belsnickel", "Recyclops", "Koi pond", "Party Planning Committee", "Finer Things Club", "Here Comes Treble", "Scrantonicity", "WUPHF", "Dunder Mifflin Infinity", "Hoberman sphere", "Mini cupcakes", "Nard Dog sweater vest", "Dwight's mustard shirt", "Michael's car", "Meredith's van", "Bob Vance's flowers", "Rabies", "Ping pong table", "Space heater", "Snowball fight", "Yogurt lid medal", "Diversity Day", "The Dundies", "Casino Night", "Fun Run", "Booze cruise", "Office Olympics", "Pretzel Day", "The Dinner Party", "Scott's Tots", "Threat Level Midnight", "Fire drill", "CPR training", "Stress Relief", "Safety Training", "Product Recall", "Beach Games", "Niagara", "Jim and Pam's wedding", "Michael and Holly's proposal", "Michael's goodbye", "Gas station proposal", "Basketball game", "Office Christmas party", "Secret Santa", "Yankee swap", "Michael's birthday", "Dwight's wedding", "Garden party", "Jury duty", "Job fair", "Paper airplane contest", "Murder mystery game", "Pam's art show", "Pam's coal walk", "Kevin's chili spill", "Asian Jim", "Dwight's speech", "Lazy Scranton", "Scranton Strangler", "Andy's boat", "Michael drives into the lake", "Parkour", "Stayin' Alive", "Talking head", "Documentary crew", "Prank on Dwight", "Regional manager", "Assistant to the regional manager", "Beet farmer", "Volunteer sheriff's deputy", "Paper salesman", "Receptionist", "Accountant", "HR", "Warehouse foreman", "Customer service"]}];
+const PACKS=[{id:"office",name:"The Office",tag:"TV",color:"#2a5bd7",art:`<svg viewBox="0 0 170 106" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="170" height="106" fill="#2a5bd7"/><circle cx="140" cy="18" r="30" fill="#3f6fe3"/><rect x="0" y="84" width="170" height="22" fill="#a8693a"/><rect x="0" y="84" width="170" height="4" fill="#c88850"/><g transform="rotate(-6 62 60)"><rect x="30" y="58" width="64" height="8" rx="1" fill="#e9eef7"/><rect x="33" y="50" width="62" height="8" rx="1" fill="#fff"/><rect x="29" y="42" width="64" height="8" rx="1" fill="#e9eef7"/><rect x="32" y="34" width="62" height="8" rx="1" fill="#fff"/></g><rect x="30" y="66" width="66" height="18" rx="2" fill="#f4f1ea"/><rect x="30" y="72" width="66" height="2" fill="#d9d4c7"/><g><rect x="110" y="50" width="30" height="34" rx="4" fill="#fff"/><path d="M140 58h5a7 7 0 0 1 0 14h-5" fill="none" stroke="#fff" stroke-width="5"/><rect x="110" y="50" width="30" height="6" rx="3" fill="#ffd23f"/><path d="M118 44c0-5 5-5 5-10M128 44c0-5 5-5 5-10" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></g></svg>`,words:["Michael Scott", "Dwight Schrute", "Jim Halpert", "Pam Beesly", "Ryan Howard", "Andy Bernard", "Angela Martin", "Kevin Malone", "Oscar Martinez", "Stanley Hudson", "Phyllis Vance", "Meredith Palmer", "Creed Bratton", "Kelly Kapoor", "Toby Flenderson", "Darryl Philbin", "Erin Hannon", "Jan Levinson", "Holly Flax", "Gabe Lewis", "Robert California", "Nellie Bertram", "David Wallace", "Roy Anderson", "Karen Filippelli", "Mose Schrute", "Todd Packer", "Bob Vance", "Deangelo Vickers", "Charles Miner", "Jo Bennett", "Hank the security guard", "The Senator", "Pete", "Clark", "Nate", "Cathy", "Cece", "Big Tuna", "Nard Dog", "Prison Mike", "Date Mike", "Michael Scarn", "Michael Klump", "Goldenface", "Sprinkles", "Scranton", "Dunder Mifflin", "Sabre", "Schrute Farms", "Vance Refrigeration", "The warehouse", "The break room", "The annex", "Conference room", "Reception desk", "Michael's office", "The parking lot", "Chili's", "Hooters", "Poor Richard's", "Cooper's", "Stamford", "Utica", "Nashua", "Buffalo", "Corporate in New York", "Cornell", "Florida", "Michael Scott Paper Company", "Prince Family Paper", "Staples", "Lake Scranton", "The roof", "World's Best Boss mug", "Dundie award", "Jim's teapot", "Stapler in Jell-O", "Dwight's bobblehead", "Schrute Bucks", "Stanley Nickels", "Beets", "Serenity candles", "Plasma TV", "George Foreman grill", "Michael's toupee", "Kevin's chili", "M&Ms", "Pretzels", "Crossword puzzle", "Nunchucks", "Ninja stars", "Pepper spray", "Fax machine", "Copier", "Shredder", "Paper", "Printer", "Golden ticket", "Sippy cup", "Pam's watercolors", "Cat in a filing cabinet", "Hay bales", "Belsnickel", "Recyclops", "Koi pond", "Party Planning Committee", "Finer Things Club", "Here Comes Treble", "Scrantonicity", "WUPHF", "Dunder Mifflin Infinity", "Hoberman sphere", "Mini cupcakes", "Nard Dog sweater vest", "Dwight's mustard shirt", "Michael's car", "Meredith's van", "Bob Vance's flowers", "Rabies", "Ping pong table", "Space heater", "Snowball fight", "Yogurt lid medal", "Diversity Day", "The Dundies", "Casino Night", "Fun Run", "Booze cruise", "Office Olympics", "Pretzel Day", "The Dinner Party", "Scott's Tots", "Threat Level Midnight", "Fire drill", "CPR training", "Stress Relief", "Safety Training", "Product Recall", "Beach Games", "Niagara", "Jim and Pam's wedding", "Michael and Holly's proposal", "Michael's goodbye", "Gas station proposal", "Basketball game", "Office Christmas party", "Secret Santa", "Yankee swap", "Michael's birthday", "Dwight's wedding", "Garden party", "Jury duty", "Job fair", "Paper airplane contest", "Murder mystery game", "Pam's art show", "Pam's coal walk", "Kevin's chili spill", "Asian Jim", "Dwight's speech", "Lazy Scranton", "Scranton Strangler", "Andy's boat", "Michael drives into the lake", "Parkour", "Stayin' Alive", "Talking head", "Documentary crew", "Prank on Dwight", "Regional manager", "Assistant to the regional manager", "Beet farmer", "Volunteer sheriff's deputy", "Paper salesman", "Receptionist", "Accountant", "HR", "Warehouse foreman", "Customer service"]}];
 let pack=PACKS[0],W=pack.words;
 const $=id=>document.getElementById(id);
 let cd=null,exiting=false,dur=60,deck=[],i=0,score=0,left=0,tm=null,log=[],busy=false;
@@ -195,7 +201,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v2.1";$("ver").textContent=VER;
+const VER="v2.2";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -293,9 +299,9 @@ $("histbtn").addEventListener("click",()=>{hRender();$("hclear").textContent="Cl
 $("hback").addEventListener("click",()=>show("home"));
 $("hclear").addEventListener("click",()=>{const b=$("hclear");if(b.textContent==="Clear"){b.textContent="Tap again to clear";clearTimeout(clrT);clrT=setTimeout(()=>b.textContent="Clear",3000);return}clearTimeout(clrT);try{localStorage.removeItem(HK)}catch(e){}vClear().then(hRender);b.textContent="Clear"});
 const packsEl=$("packs");
-PACKS.forEach(p=>{const b=document.createElement("button");b.className="pack";b.style.background=p.color;const tg=document.createElement("span");tg.className="tag";tg.textContent=p.tag;b.append(tg,document.createTextNode(p.name));const sm=document.createElement("small");sm.textContent=p.words.length+" cards";b.appendChild(sm);
+PACKS.forEach(p=>{const b=document.createElement("button");b.className="pack";b.innerHTML='<span class="tag"></span><div class="art">'+(p.art||"")+'</div><div class="lbl"><span></span><small></small></div>';b.querySelector(".tag").textContent=p.tag;b.querySelector(".lbl span").textContent=p.name;b.querySelector("small").textContent=p.words.length+" cards";
   b.addEventListener("click",()=>{pack=p;W=p.words;document.documentElement.style.setProperty("--blue",p.color);$("packname").textContent=p.name;show("start")});packsEl.appendChild(b)});
-{const b=document.createElement("div");b.className="pack soon";b.textContent="More packs coming";packsEl.appendChild(b)}
+{const b=document.createElement("div");b.className="pack soon";b.innerHTML="<b>+</b>More packs soon";packsEl.appendChild(b)}
 $("sback").addEventListener("click",()=>show("home"));
 function finish(){
   logGame(false);
