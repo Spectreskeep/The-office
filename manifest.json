@@ -1,0 +1,14 @@
+{
+  "name": "Heads Up: The Office",
+  "short_name": "Heads Up",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b3f8f",
+  "theme_color": "#1b3f8f",
+  "icons": [
+    { "src": "icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
