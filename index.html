@@ -100,6 +100,7 @@ button{font:inherit;cursor:pointer}
 #exit{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 16px;min-height:40px;font-weight:800;font-size:15px}
 #word{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;font-weight:900;font-size:48px;line-height:1.05;overflow:hidden;letter-spacing:-.01em;transition:transform .15s}
 .hint{text-align:center;color:rgba(255,255,255,.45);font-weight:800;font-size:13px;padding:4px 10px;pointer-events:none}
+.hint.warn{color:#fff;background:rgba(232,102,42,.9);font-size:17px;border-radius:999px;margin:0 auto;width:max-content;max-width:90%}
 #zc{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .dlg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,20,50,.85);z-index:10;padding:20px}
 .dlg .box{background:var(--paper);color:#1a1f2b;border-radius:16px;padding:20px;width:min(420px,100%);text-align:center}
@@ -203,10 +204,18 @@ const sfx={
   end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12);clap(.5,2.4)}
 };
 let tiltOn=false,armed=true,base=null,uz=0,sz=null,lvlT=0;
-let holdDir=0,holdT=0;
+let holdDir=0,holdT=0,lastDir=0,peak=0,nodRef=null,markT=0,hintShown=false;
 // Tilt tuning, in real degrees from your starting angle (same for up and down):
-// TRIG = how far to tilt, HOLD = ms to hold it, REARM = how close to level you must come back, LEVEL = ms you must stay level before the next tilt counts.
-const TRIG=24,REARM=14,HOLD=80,LEVEL=150;
+// TRIG = how far to tilt, HOLD = ms to hold it.
+// Before the next tilt counts, either come back near level (within REARM) or just nod back NOD degrees, and stay there LEVEL ms.
+const TRIG=24,REARM=14,NOD=10,HOLD=80,LEVEL=150,HINT_AFTER=1000;
+const hintSet=dir=>{
+  hintShown=!!dir;
+  const zp=$("zp"),zc=$("zc");
+  zp.classList.toggle("warn",dir===-1);zc.classList.toggle("warn",dir===1);
+  zp.textContent=dir===-1?"↓ Back to the middle for the next one":"Tilt up to pass";
+  zc.textContent=dir===1?"↑ Back to the middle for the next one":"Tilt down for correct";
+};
 const onOri=e=>{
   if(e.beta==null||e.gamma==null)return;tiltOn=true;
   const r=Math.PI/180;uz=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
@@ -216,17 +225,26 @@ const onOri=e=>{
   if(base===null)base=sz;
   const d=sz-base,now=performance.now();
   if(!armed){
-    if(Math.abs(d)<REARM){if(!lvlT)lvlT=now;if(now-lvlT>=LEVEL){armed=true;holdDir=0;lvlT=0}}else lvlT=0;
+    peak=lastDir===1?Math.min(peak,d):Math.max(peak,d);
+    const back=lastDir===1?d-peak:peak-d, sameSide=lastDir===1?d<0:d>0;
+    const nearLevel=Math.abs(d)<REARM, nodded=back>=NOD&&sameSide;
+    if(nearLevel||nodded){if(!lvlT)lvlT=now;if(now-lvlT>=LEVEL){armed=true;holdDir=0;lvlT=0;nodRef=nearLevel?null:d;if(hintShown)hintSet(0)}}else lvlT=0;
+    if(!armed&&!hintShown&&now-markT>HINT_AFTER)hintSet(lastDir);
     return}
+  if(Math.abs(d)<REARM)nodRef=null;
   if(Math.abs(d)<6)base+=(sz-base)*.02; // slowly follow your head while level, never while tilted
-  const dir=d>TRIG?-1:d<-TRIG?1:0;
+  let dir=d>TRIG?-1:d<-TRIG?1:0;
+  if(nodRef!==null){ // after a nod reset, the same direction needs a fresh NOD-degree tilt past where you stopped
+    if(dir===1&&d>nodRef-NOD)dir=0;
+    if(dir===-1&&d<nodRef+NOD)dir=0;
+  }
   if(!dir){holdDir=0;return}
   if(dir!==holdDir){holdDir=dir;holdT=now;return}
-  if(now-holdT>=HOLD){armed=false;holdDir=0;lvlT=0;mark(dir>0)}
+  if(now-holdT>=HOLD){armed=false;holdDir=0;lvlT=0;lastDir=dir;peak=d;markT=now;mark(dir>0)}
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v3.4";$("ver").textContent=VER;
+const VER="v3.5";$("ver").textContent=VER;
 // Auto-update: if GitHub has a newer version than this cached copy, load it (the iPhone app caches pages ~10 min).
 const updCheck=()=>{try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&!tm){const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;u.searchParams.set("v",m[1]);location.replace(u.toString())}}).catch(()=>{})}catch(e){}};
 updCheck();document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});
@@ -353,7 +371,7 @@ async function start(){
   await camStart();
   const c=$("count");c.style.display="flex";let n=3;c.textContent=n;sfx.count();roll(2.9,.1);
   cd=setInterval(()=>{n--;if(n>0){c.textContent=n;sfx.count();return}clearInterval(cd);c.style.display="none";sfx.go();base=null;armed=true;next();
-    $("zp").textContent=tiltOn?"Tilt up to pass":"Tilt not detected: allow Motion access when asked";$("zc").textContent=tiltOn?"Tilt down for correct":"";
+    hintShown=false;$("zp").classList.remove("warn");$("zc").classList.remove("warn");lastDir=0;nodRef=null;$("zp").textContent=tiltOn?"Tilt up to pass":"Tilt not detected: allow Motion access when asked";$("zc").textContent=tiltOn?"Tilt down for correct":"";
     tm=setInterval(()=>{left--;$("t").textContent=left;if(left<=10&&left>0){sfx.tick();setTimeout(()=>{if(tm)sfx.tick()},500)}if(left<=0)finish()},1000)},1000);
 }
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
