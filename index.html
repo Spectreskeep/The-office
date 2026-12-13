@@ -212,7 +212,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v2.8";$("ver").textContent=VER;
+const VER="v2.9";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -230,8 +230,10 @@ function draw(){
 async function camStart(){
   if(!recOn||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return;
   try{
-    cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:true});
-    camv.srcObject=cam;await camv.play().catch(()=>{});
+    const live=cam&&cam.getTracks().every(t=>t.readyState==="live");
+    if(live)cam.getTracks().forEach(t=>t.enabled=true);
+    else cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:true});
+    if(camv.srcObject!==cam)camv.srcObject=cam;await camv.play().catch(()=>{});
     const s=cam.getVideoTracks()[0].getSettings();let w=s.width||1280,h=s.height||720;if(h>w)[w,h]=[h,w];
     const k=Math.min(1,1280/w);cv.width=Math.round(w*k);cv.height=Math.round(h*k);
     draw();
@@ -245,8 +247,10 @@ async function camStart(){
 }
 function camStop(){
   try{if(rec&&rec.state!=="inactive")rec.stop()}catch(e){}
-  setTimeout(()=>{cancelAnimationFrame(raf);cam?.getTracks().forEach(t=>t.stop());cam=null},300);
+  setTimeout(()=>{cancelAnimationFrame(raf);cam?.getTracks().forEach(t=>t.enabled=false)},300);
 }
+const camOff=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!tm)camOff()});
 const VMAX=5;
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("hu",1);r.onupgradeneeded=()=>r.result.createObjectStore("v",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const vtx=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{const t=db.transaction("v",mode),q=fn(t.objectStore("v"));t.oncomplete=()=>res(q?q.result:undefined);t.onerror=()=>rej(t.error)})};
