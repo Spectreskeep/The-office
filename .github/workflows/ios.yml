@@ -7,6 +7,9 @@ on:
       - "ios/**"
       - ".github/workflows/ios.yml"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -36,3 +39,12 @@ jobs:
         with:
           name: HeadsUp-ipa
           path: ios/HeadsUp.ipa
+
+      - name: Publish download link (Releases page)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete iphone-app --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create iphone-app ios/HeadsUp.ipa -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Heads Up iPhone app" \
+            --notes "Latest build. Install HeadsUp.ipa with Sideloadly."
