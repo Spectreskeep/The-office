@@ -203,48 +203,42 @@ const sfx={
   go:()=>{noise(.35,0,500,3500,.18);bell(1175,.7,.05,.16);bell(1568,.9,.12,.14);bell(2093,1,.19,.08)},
   end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12);clap(.5,2.4)}
 };
-let tiltOn=false,armed=true,base=null,uz=0,sz=null,lvlT=0;
-let holdDir=0,holdT=0,lastDir=0,peak=0,nodRef=null,markT=0,hintShown=false;
-// Tilt tuning, in real degrees from your starting angle (same for up and down):
-// TRIG = how far to tilt, HOLD = ms to hold it.
-// Before the next tilt counts, either come back near level (within REARM) or just nod back NOD degrees, and stay there LEVEL ms.
-const TRIG=28,REARM=14,NOD=10,HOLD=80,LEVEL=150,HINT_AFTER=1000;
-const hintSet=dir=>{
-  hintShown=!!dir;
-  const zp=$("zp"),zc=$("zc");
-  zp.classList.toggle("warn",dir===-1);zc.classList.toggle("warn",dir===1);
-  zp.textContent=dir===-1?"↓ Back to the middle for the next one":"Tilt up to pass";
-  zc.textContent=dir===1?"↑ Back to the middle for the next one":"Tilt down for correct";
-};
+let tiltOn=false,armed=true,base=null,elev=null,calib=null,lvlT=0,lastS=0;
+let holdDir=0,holdT=0,markT=0,fbDone=false,straight=false;
+// Tilt detection, following open-source Heads Up clones (shern2/heads-up-tilt, kenvega/tilt-n-tell, jclark1913/heads-up):
+// Signal = elevation of the screen in degrees: 0 = upright on your forehead, + = facing the ceiling, - = facing the floor.
+// "Level" is measured during the 3-2-1 countdown (only while the phone is roughly upright) and capped near vertical,
+// so a phone still in your hand can't become the starting point. A tilt must go TRIG degrees past level and hold HOLD ms.
+// After each answer the next word only appears once you're back within REARM degrees for REARM_MS.
+const TRIG=32,HOLD=100,REARM=15,REARM_MS=200,FOREHEAD=35,BASE_MAX=20,STRAIGHTEN_MS=1400;
 const onOri=e=>{
   if(e.beta==null||e.gamma==null)return;tiltOn=true;
-  const r=Math.PI/180;uz=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
-  const ang=Math.asin(Math.max(-1,Math.min(1,uz)))/r; // screen angle: + facing up, - facing down
-  sz=sz===null?ang:sz+(ang-sz)*.5; // light smoothing: ignores one-frame jolts
-  if(!tm||busy)return;
-  if(base===null)base=sz;
-  const d=sz-base,now=performance.now();
+  const r=Math.PI/180,z=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
+  const a=Math.asin(Math.max(-1,Math.min(1,z)))/r;
+  elev=elev===null?a:elev+(a-elev)*.35; // light smoothing
+  const now=performance.now();
+  if(now-lastS>250)holdDir=0; // a gap in sensor data can't count as holding a tilt
+  lastS=now;
+  if(calib&&Math.abs(elev)<FOREHEAD)calib.push(elev);
+  if(!tm||base===null)return;
+  const d=elev-base;
   if(!armed){
-    peak=lastDir===1?Math.min(peak,d):Math.max(peak,d);
-    const back=lastDir===1?d-peak:peak-d, sameSide=lastDir===1?d<0:d>0;
-    const nearLevel=Math.abs(d)<REARM, nodded=back>=NOD&&sameSide;
-    if(nearLevel||nodded){if(!lvlT)lvlT=now;if(now-lvlT>=LEVEL){armed=true;holdDir=0;lvlT=0;nodRef=nearLevel?null:d;if(hintShown)hintSet(0)}}else lvlT=0;
-    if(!armed&&!hintShown&&now-markT>HINT_AFTER)hintSet(lastDir);
+    if(Math.abs(d)<REARM){if(!lvlT)lvlT=now;if(now-lvlT>=REARM_MS){armed=true;lvlT=0;advance()}}else lvlT=0;
+    if(!armed&&fbDone&&!straight&&now-markT>STRAIGHTEN_MS){straight=true;straighten()}
     return}
-  if(Math.abs(d)<REARM)nodRef=null;
-  if(Math.abs(d)<6)base+=(sz-base)*.02; // slowly follow your head while level, never while tilted
-  let dir=d>TRIG?-1:d<-TRIG?1:0;
-  if(nodRef!==null){ // after a nod reset, the same direction needs a fresh NOD-degree tilt past where you stopped
-    if(dir===1&&d>nodRef-NOD)dir=0;
-    if(dir===-1&&d<nodRef+NOD)dir=0;
-  }
+  if(busy)return;
+  const dir=d<-TRIG?1:d>TRIG?-1:0; // 1 = correct (screen to the floor), -1 = pass (screen to the ceiling)
   if(!dir){holdDir=0;return}
   if(dir!==holdDir){holdDir=dir;holdT=now;return}
-  if(now-holdT>=HOLD){armed=false;holdDir=0;lvlT=0;lastDir=dir;peak=d;markT=now;mark(dir>0)}
+  if(now-holdT>=HOLD){holdDir=0;armed=false;lvlT=0;markT=now;fbDone=false;straight=false;mark(dir>0)}
 };
+const baseFromCalib=()=>{const v=(calib||[]).slice().sort((x,y)=>x-y);calib=null;const m=v.length>=5?v[v.length>>1]:(elev??0);return Math.max(-BASE_MAX,Math.min(BASE_MAX,m))};
+const blueNow=()=>getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();
+function straighten(){$("play").classList.remove("ok","pass");$("strip").style.backgroundColor=blueNow();$("word").textContent="Back to the middle";fit()}
+function advance(){if(!fbDone||!tm)return;fbDone=false;$("play").classList.remove("ok","pass");$("strip").style.backgroundColor=blueNow();i++;next();busy=false}
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v3.7";$("ver").textContent=VER;
+const VER="v3.8";$("ver").textContent=VER;
 // Auto-update: if GitHub has a newer version than this cached copy, load it (the iPhone app caches pages ~10 min).
 const updCheck=()=>{try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&!tm){const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;u.searchParams.set("v",m[1]);location.replace(u.toString())}}).catch(()=>{})}catch(e){}};
 updCheck();document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});
@@ -317,7 +311,7 @@ function mark(ok){
   if(!tm||busy)return;busy=true;
   log.push([deck[i],ok]);if(ok){score++;$("sc").textContent=score}
   const p=$("play");p.classList.add(ok?"ok":"pass");$("strip").style.backgroundColor=ok?"#1f9e5a":"#e8662a";$("word").textContent=ok?"Correct!":"Pass";fit();buzz(ok?60:[30,40,30]);(ok?sfx.ok:sfx.pass)();ov={t:ok?"Correct! "+deck[i]:"Pass: "+deck[i],bg:ok?"#1f9e5a":"#e8662a"};
-  setTimeout(()=>{p.classList.remove("ok","pass");$("strip").style.backgroundColor=getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();i++;next();busy=false;},650);
+  setTimeout(()=>{fbDone=true;if(armed)advance()},650);
 }
 const HK="hu-history";let gameId=0;
 const hLoad=()=>{try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return[]}};
@@ -370,8 +364,8 @@ async function start(){
   show("play");$("count").textContent="";$("count").style.display="flex";
   await camStart();
   const c=$("count");c.style.display="flex";let n=3;c.textContent=n;sfx.count();roll(2.9,.1);
-  cd=setInterval(()=>{n--;if(n>0){c.textContent=n;sfx.count();return}clearInterval(cd);c.style.display="none";sfx.go();base=null;armed=true;next();
-    hintShown=false;$("zp").classList.remove("warn");$("zc").classList.remove("warn");lastDir=0;nodRef=null;$("zp").textContent=tiltOn?"Tilt up to pass":"Tilt not detected: allow Motion access when asked";$("zc").textContent=tiltOn?"Tilt down for correct":"";
+  calib=null;cd=setInterval(()=>{n--;if(n>0){if(n===2)calib=[];c.textContent=n;sfx.count();return}clearInterval(cd);c.style.display="none";sfx.go();base=baseFromCalib();armed=true;holdDir=0;lvlT=0;fbDone=false;next();
+    $("zp").textContent=tiltOn?"Tilt up to pass":"Tilt not detected: allow Motion access when asked";$("zc").textContent=tiltOn?"Tilt down for correct":"";
     tm=setInterval(()=>{left--;$("t").textContent=left;if(left<=10&&left>0){sfx.tick();setTimeout(()=>{if(tm)sfx.tick()},500)}if(left<=0)finish()},1000)},1000);
 }
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
