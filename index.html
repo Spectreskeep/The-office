@@ -22,14 +22,17 @@ html{background:#1c1340}
 body{background:#1c1340;color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.scr{position:fixed;top:0;left:0;right:0;height:calc(100vh + env(safe-area-inset-bottom));height:calc(100lvh + env(safe-area-inset-bottom));display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr{position:fixed;top:0;left:0;right:0;height:calc(100vh + env(safe-area-inset-bottom));height:var(--H,calc(100lvh + env(safe-area-inset-bottom)));display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .scr.on{display:flex}
 </style>
 </head>
 <body>
 
 <style>
-#home{background:#1c1340;background-image:radial-gradient(circle at 15% 10%,rgba(255,92,138,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(64,140,255,.35),transparent 45%),radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:auto,auto,22px 22px;align-items:center;justify-content:center;gap:26px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(20px,env(safe-area-inset-left));overflow:hidden}
+#home{background:#1c1340;background-image:radial-gradient(circle at 15% 10%,rgba(255,92,138,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(64,140,255,.35),transparent 45%);align-items:center;justify-content:center;gap:26px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(20px,env(safe-area-inset-left));overflow:hidden}
+#home::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:22px 22px;-webkit-mask-image:linear-gradient(transparent calc(env(safe-area-inset-top) + 40px),#000 calc(env(safe-area-inset-top) + 140px));mask-image:linear-gradient(transparent calc(env(safe-area-inset-top) + 40px),#000 calc(env(safe-area-inset-top) + 140px))}
+#home>*{position:relative}
+#home>.ver{position:absolute}
 #home h1{font-family:"Lilita One",Archivo,sans-serif;font-weight:400;font-size:clamp(52px,14vw,92px);margin:0 0 14px;line-height:.9;color:#ffd23f;text-shadow:0 5px 0 #ff5c8a,0 10px 0 rgba(0,0,0,.25);transform:rotate(-4deg);letter-spacing:.01em}
 #home .sub{margin:4px 0 0;font-weight:800;font-size:15px;letter-spacing:.04em;color:rgba(255,255,255,.75)}
 .packs{display:flex;flex-wrap:wrap;gap:24px 20px;justify-content:center}
@@ -44,7 +47,7 @@ button{font:inherit;cursor:pointer}
 .pack.soon b{font-size:40px;line-height:1;font-weight:400}
 #home .row{display:flex;gap:10px}
 #histbtn{background:#ffd23f;color:#1a1f2b;border:0;border-radius:999px;padding:10px 24px;min-height:46px;font-weight:900;font-size:16px;box-shadow:0 4px 0 #c9a21f}
-#home .ver{color:#fff;top:calc(env(safe-area-inset-top) + 10px);bottom:auto}
+#home .ver{color:#fff;top:auto;bottom:calc(env(safe-area-inset-bottom) + 6px)}
 @media (orientation:landscape) and (max-height:540px){#home{gap:14px;padding-block:10px}#home h1{font-size:46px}#home .sub{display:none}.pack{width:128px;height:128px}.pack .lbl{font-size:17px;padding:6px 10px}.pack small{font-size:11px}}
 #sback{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 16px;min-height:40px;font-weight:800}
 </style>
@@ -125,7 +128,7 @@ button{font:inherit;cursor:pointer}
 <style>
 #hist{background:var(--paper);color:#1a1f2b;overflow:hidden;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 #hbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
-#hist .top{flex:none;padding:calc(env(safe-area-inset-top) + 12px) 0 10px;background:var(--paper);z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:640px;width:100%;margin:0 auto 12px}
+#hist .top{flex:none;padding:calc(env(safe-area-inset-top) + 22px) 0 10px;background:var(--paper);z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:640px;width:100%;margin:0 auto 12px}
 #hist h2{margin:0;font-weight:900;font-size:28px;color:var(--blue)}
 #hist .top button{border-radius:999px;min-height:44px;padding:6px 16px;font-weight:800;font-size:15px}
 #hback{background:var(--blue);color:#fff;border:0}#hclear{background:transparent;color:#c0392b;border:2px solid #c0392b}
@@ -207,7 +210,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v2.4";$("ver").textContent=VER;
+const VER="v2.5";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -331,6 +334,8 @@ async function start(){
     tm=setInterval(()=>{left--;$("t").textContent=left;if(left<=10&&left>0){sfx.tick();setTimeout(()=>{if(tm)sfx.tick()},500)}if(left<=0)finish()},1000)},1000);
 }
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const fitH=()=>{const sa=navigator.standalone||matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches;if(!sa){document.documentElement.style.removeProperty("--H");return}const land=matchMedia("(orientation: landscape)").matches,a=screen.width,b=screen.height,full=land?Math.min(a,b):Math.max(a,b);document.documentElement.style.setProperty("--H",Math.max(full,innerHeight)+"px")};
+fitH();addEventListener("resize",()=>setTimeout(fitH,60));addEventListener("orientationchange",()=>setTimeout(fitH,250));
 const standalone=navigator.standalone||matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches;
 if(ios&&!standalone)$("tip").style.display="block";
 $("go").addEventListener("click",start);
