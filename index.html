@@ -203,18 +203,22 @@ const sfx={
   end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12);clap(.5,2.4)}
 };
 let tiltOn=false,armed=true,base=null,uz=0;
+let holdDir=0,holdT=0;
 const onOri=e=>{
   if(e.beta==null||e.gamma==null)return;tiltOn=true;
   const r=Math.PI/180;uz=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
   if(!tm||busy)return;
   if(base===null)base=uz;
-  const d=uz-base;
-  if(!armed){if(Math.abs(d)<.18)armed=true;return}
-  if(d>.3){armed=false;mark(false)}else if(d<-.3){armed=false;mark(true)}
+  const d=uz-base,now=performance.now();
+  if(!armed){if(Math.abs(d)<.22){armed=true;holdDir=0}return}
+  const dir=d>.5?-1:d<-.5?1:0;
+  if(!dir){holdDir=0;return}
+  if(dir!==holdDir){holdDir=dir;holdT=now;return}
+  if(now-holdT>=160){armed=false;holdDir=0;mark(dir>0)}
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v3.0";$("ver").textContent=VER;
+const VER="v3.1";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -284,7 +288,7 @@ function mark(ok){
   if(!tm||busy)return;busy=true;
   log.push([deck[i],ok]);if(ok){score++;$("sc").textContent=score}
   const p=$("play");p.classList.add(ok?"ok":"pass");$("strip").style.backgroundColor=ok?"#1f9e5a":"#e8662a";$("word").textContent=ok?"Correct!":"Pass";fit();buzz(ok?60:[30,40,30]);(ok?sfx.ok:sfx.pass)();ov={t:ok?"Correct! "+deck[i]:"Pass: "+deck[i],bg:ok?"#1f9e5a":"#e8662a"};
-  setTimeout(()=>{p.classList.remove("ok","pass");$("strip").style.backgroundColor=getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();i++;next();busy=false;base=uz;},650);
+  setTimeout(()=>{p.classList.remove("ok","pass");$("strip").style.backgroundColor=getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();i++;next();busy=false;},650);
 }
 const HK="hu-history";let gameId=0;
 const hLoad=()=>{try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return[]}};
