@@ -202,23 +202,27 @@ const sfx={
   go:()=>{noise(.35,0,500,3500,.18);bell(1175,.7,.05,.16);bell(1568,.9,.12,.14);bell(2093,1,.19,.08)},
   end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12);clap(.5,2.4)}
 };
-let tiltOn=false,armed=true,base=null,uz=0;
+let tiltOn=false,armed=true,base=null,uz=0,sz=null;
 let holdDir=0,holdT=0;
+// Tilt tuning: TRIG ~24deg from your starting angle, hold HOLD ms, then come back within REARM (~15deg) for the next one.
+const TRIG=.4,REARM=.26,HOLD=80;
 const onOri=e=>{
   if(e.beta==null||e.gamma==null)return;tiltOn=true;
   const r=Math.PI/180;uz=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
+  sz=sz===null?uz:sz+(uz-sz)*.5; // light smoothing: kills single-frame spikes, ~1 frame of lag
   if(!tm||busy)return;
-  if(base===null)base=uz;
-  const d=uz-base,now=performance.now();
-  if(!armed){if(Math.abs(d)<.22){armed=true;holdDir=0}return}
-  const dir=d>.5?-1:d<-.5?1:0;
+  if(base===null)base=sz;
+  const d=sz-base,now=performance.now();
+  if(!armed){if(Math.abs(d)<REARM){armed=true;holdDir=0}return}
+  if(Math.abs(d)<.12)base+=(sz-base)*.02; // slowly follow your head while level, never while tilted
+  const dir=d>TRIG?-1:d<-TRIG?1:0;
   if(!dir){holdDir=0;return}
   if(dir!==holdDir){holdDir=dir;holdT=now;return}
-  if(now-holdT>=160){armed=false;holdDir=0;mark(dir>0)}
+  if(now-holdT>=HOLD){armed=false;holdDir=0;mark(dir>0)}
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v3.1";$("ver").textContent=VER;
+const VER="v3.2";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
