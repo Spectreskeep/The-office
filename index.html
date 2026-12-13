@@ -97,12 +97,18 @@ const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 let ac=null;
 const audio=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}};
 const bell=(f,d,at=0,vol=.22,slide=0)=>{if(!ac)return;try{const t=ac.currentTime+at;[[1,1],[2,.25],[3,.08]].forEach(([h,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(f*h,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*h*slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)})}catch(e){}};
+let nb=null;
+const noise=(d,at,f0,f1,vol)=>{if(!ac)return;try{if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const c=nb.getChannelData(0);for(let k=0;k<c.length;k++)c[k]=Math.random()*2-1}const t=ac.currentTime+at,s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;bp.type="bandpass";bp.Q.value=1.2;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d*.3);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bp).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)}catch(e){}};
+const click=(f,at=0,vol=.25)=>{if(!ac)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+.04);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}catch(e){}};
+const horn=(at=0)=>{if(!ac)return;try{const t=ac.currentTime+at,lp=ac.createBiquadFilter(),g=ac.createGain();lp.type="lowpass";lp.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.setValueAtTime(.22,t+.7);g.gain.exponentialRampToValueAtTime(.001,t+1);[196,198.5,247].forEach(f=>{const o=ac.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(lp);o.start(t);o.stop(t+1.05)});lp.connect(g).connect(ac.destination)}catch(e){}};
+let tock=false;
 const sfx={
-  ok:()=>{bell(784,.5);bell(1175,.7,.09)},
-  pass:()=>bell(330,.45,0,.2,.7),
-  tick:()=>bell(1400,.08,0,.07),
-  go:()=>bell(988,.6,0,.18),
-  end:()=>{bell(784,.6,0,.18);bell(659,.6,.18,.18);bell(523,1.1,.36,.2)}
+  ok:()=>{bell(1047,.35,0,.2);bell(1319,.35,.07,.2);bell(1568,.6,.14,.22);noise(.25,0,3000,8000,.05)},
+  pass:()=>{noise(.45,0,2500,300,.35);bell(392,.4,.05,.12,.6)},
+  tick:()=>{tock=!tock;click(tock?1800:1300)},
+  count:()=>bell(880,.25,0,.18),
+  go:()=>{bell(1319,.5,0,.2);bell(1760,.6,.06,.16)},
+  end:()=>horn()
 };
 let tiltOn=false,armed=true,base=null,uz=0;
 const onOri=e=>{
@@ -135,10 +141,10 @@ function start(){
   deck=shuffle(W);i=0;score=0;log=[];left=dur;busy=false;
   $("sc").textContent=0;$("t").textContent=left;$("word").textContent="";
   show("play");
-  const c=$("count");c.style.display="flex";let n=3;c.textContent=n;sfx.tick();
-  const cd=setInterval(()=>{n--;if(n>0){c.textContent=n;sfx.tick();return}clearInterval(cd);c.style.display="none";sfx.go();base=null;armed=true;next();
+  const c=$("count");c.style.display="flex";let n=3;c.textContent=n;sfx.count();
+  const cd=setInterval(()=>{n--;if(n>0){c.textContent=n;sfx.count();return}clearInterval(cd);c.style.display="none";sfx.go();base=null;armed=true;next();
     $("zp").textContent=tiltOn?"PASS · tilt up":"PASS";$("zc").textContent=tiltOn?"CORRECT · tilt down":"CORRECT";
-    tm=setInterval(()=>{left--;$("t").textContent=left;if(left<=5&&left>0)sfx.tick();if(left<=0)finish()},1000)},1000);
+    tm=setInterval(()=>{left--;$("t").textContent=left;if(left<=10&&left>0){sfx.tick();setTimeout(()=>{if(tm)sfx.tick()},500)}if(left<=0)finish()},1000)},1000);
 }
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone=navigator.standalone||matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches;
