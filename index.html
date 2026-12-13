@@ -116,20 +116,22 @@ const fit=()=>{const el=$("word");if(!el.textContent||!el.clientWidth)return;let
 addEventListener("resize",()=>setTimeout(fit,100));
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 let ac=null;
-const audio=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}};
-const bell=(f,d,at=0,vol=.22,slide=0)=>{if(!ac)return;try{const t=ac.currentTime+at;[[1,1],[2,.25],[3,.08]].forEach(([h,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(f*h,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*h*slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)})}catch(e){}};
+let OUT=null;
+const audio=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor(),lp=ac.createBiquadFilter(),dry=ac.createGain(),wet=ac.createGain(),rv=ac.createConvolver();lp.type="lowpass";lp.frequency.value=6000;const n=Math.floor(ac.sampleRate*1.4),ir=ac.createBuffer(2,n,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3)}rv.buffer=ir;OUT=ac.createGain();OUT.gain.value=.9;OUT.connect(lp);lp.connect(dry);lp.connect(rv);rv.connect(wet);dry.gain.value=.85;wet.gain.value=.22;dry.connect(comp);wet.connect(comp);comp.connect(ac.destination)}if(ac.state==="suspended")ac.resume()}catch(e){}};
+const env=(g,t,a,peak,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d)};
+const bell=(f,d,at=0,vol=.2,slide=0)=>{if(!ac)return;try{const t=ac.currentTime+at;[[1,1,1],[2,.3,.5],[4.01,.06,.25]].forEach(([h,a,dk])=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(f*h,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*h*slide,t+d);env(g,t,.012,vol*a,d*dk);o.connect(g).connect(OUT);o.start(t);o.stop(t+d+.05)})}catch(e){}};
 let nb=null;
-const noise=(d,at,f0,f1,vol)=>{if(!ac)return;try{if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const c=nb.getChannelData(0);for(let k=0;k<c.length;k++)c[k]=Math.random()*2-1}const t=ac.currentTime+at,s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;bp.type="bandpass";bp.Q.value=1.2;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d*.3);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bp).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)}catch(e){}};
-const click=(f,at=0,vol=.25)=>{if(!ac)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+.04);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}catch(e){}};
-const horn=(at=0)=>{if(!ac)return;try{const t=ac.currentTime+at,lp=ac.createBiquadFilter(),g=ac.createGain();lp.type="lowpass";lp.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.setValueAtTime(.22,t+.7);g.gain.exponentialRampToValueAtTime(.001,t+1);[196,198.5,247].forEach(f=>{const o=ac.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(lp);o.start(t);o.stop(t+1.05)});lp.connect(g).connect(ac.destination)}catch(e){}};
+const noise=(d,at,f0,f1,vol)=>{if(!ac)return;try{if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const c=nb.getChannelData(0);for(let k=0;k<c.length;k++)c[k]=Math.random()*2-1}const t=ac.currentTime+at,s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;bp.type="bandpass";bp.Q.value=.8;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,d*.35,vol,d);s.connect(bp).connect(g).connect(OUT);s.start(t);s.stop(t+d)}catch(e){}};
+const wood=(f,at=0,vol=.16)=>{if(!ac)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.82,t+.08);env(g,t,.003,vol,.09);o.connect(g).connect(OUT);o.start(t);o.stop(t+.1)}catch(e){}};
+const pad=(fs,at=0,d=1.4,vol=.12)=>{if(!ac)return;try{const t=ac.currentTime+at;fs.forEach(f=>{[0,3].forEach(det=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;o.detune.value=det;env(g,t,.06,vol,d);o.connect(g).connect(OUT);o.start(t);o.stop(t+d+.05)})})}catch(e){}};
 let tock=false;
 const sfx={
-  ok:()=>{bell(1047,.35,0,.2);bell(1319,.35,.07,.2);bell(1568,.6,.14,.22);noise(.25,0,3000,8000,.05)},
-  pass:()=>{noise(.45,0,2500,300,.35);bell(392,.4,.05,.12,.6)},
-  tick:()=>{tock=!tock;click(tock?1800:1300)},
-  count:()=>bell(880,.25,0,.18),
-  go:()=>{bell(1319,.5,0,.2);bell(1760,.6,.06,.16)},
-  end:()=>horn()
+  ok:()=>{bell(1047,.6,0,.16);bell(1319,.6,.08,.16);bell(1568,.9,.16,.18)},
+  pass:()=>{noise(.5,0,1800,250,.22);bell(440,.5,.04,.1,.75)},
+  tick:()=>{tock=!tock;wood(tock?1100:850)},
+  count:()=>bell(784,.45,0,.16),
+  go:()=>{bell(1175,.7,0,.16);bell(1568,.9,.07,.14)},
+  end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12)}
 };
 let tiltOn=false,armed=true,base=null,uz=0;
 const onOri=e=>{
@@ -143,7 +145,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v1.6";$("ver").textContent=VER;
+const VER="v1.7";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -155,7 +157,7 @@ function draw(){
   raf=requestAnimationFrame(draw);
   const W=cv.width,H=cv.height;
   if(camv.readyState>=2)cx.drawImage(camv,0,0,W,H);else{cx.fillStyle="#000";cx.fillRect(0,0,W,H)}
-  if(ov.t){const bh=H*.26;cx.globalAlpha=.88;cx.fillStyle=ov.bg;cx.fillRect(0,H-bh,W,bh);cx.globalAlpha=1;cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";let fs=Math.round(H*.085);cx.font="900 "+fs+"px Archivo, sans-serif";let L=wrap(ov.t,W*.92);if(L.length>2){fs=Math.round(fs*.75);cx.font="900 "+fs+"px Archivo, sans-serif";L=wrap(ov.t,W*.92)}L.forEach((l,k)=>cx.fillText(l,W/2,H-bh/2+(k-(L.length-1)/2)*fs*1.1))}
+  if(ov.t){const sz=Math.round(H*.36),m=Math.round(H*.035),x=W-sz-m,y=m;cx.globalAlpha=.9;cx.fillStyle=ov.bg;cx.beginPath();cx.roundRect?cx.roundRect(x,y,sz,sz,sz*.08):cx.rect(x,y,sz,sz);cx.fill();cx.globalAlpha=1;cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";let fs=Math.round(sz*.2),Ln;for(;;){cx.font="900 "+fs+"px Archivo, sans-serif";Ln=wrap(ov.t,sz*.86);if((Ln.length*fs*1.1<=sz*.86&&Ln.every(l=>cx.measureText(l).width<=sz*.88))||fs<=12)break;fs-=2}Ln.forEach((l,k)=>cx.fillText(l,x+sz/2,y+sz/2+(k-(Ln.length-1)/2)*fs*1.1))}
   cx.textAlign="left";cx.textBaseline="top";cx.fillStyle="#fff";cx.font="800 "+Math.round(H*.05)+"px Archivo, sans-serif";cx.fillText(left+"s  ·  "+score,W*.03,H*.03);
 }
 async function camStart(){
