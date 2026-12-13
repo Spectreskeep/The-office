@@ -222,7 +222,10 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v3.2";$("ver").textContent=VER;
+const VER="v3.3";$("ver").textContent=VER;
+// Auto-update: if GitHub has a newer version than this cached copy, load it (the iPhone app caches pages ~10 min).
+const updCheck=()=>{try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&!tm){const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;u.searchParams.set("v",m[1]);location.replace(u.toString())}}).catch(()=>{})}catch(e){}};
+updCheck();document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
