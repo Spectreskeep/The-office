@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Heads Up: The Office</title>
+<title>Heads Up</title>
 <meta name="claude:search" content="A full-screen party guessing game in the style of Heads Up, themed on the TV show The Office. One player holds the phone to their forehead while friends give clues; tilt up or tap the top half to pass, tilt down or tap the bottom half when the guess is right. Big bold cards, sound effects, a countdown timer, color flashes and an end-of-round recap.">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,8 +28,29 @@ button{font:inherit;cursor:pointer}
 <body>
 
 <style>
+#home{align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px}
+#home h1{font-weight:900;font-size:clamp(36px,9vw,64px);margin:0;letter-spacing:-.02em;line-height:1}
+#home .sub{margin:0;opacity:.8}
+.packs{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.pack{position:relative;width:132px;height:132px;border:0;border-radius:16px;color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;font-weight:900;font-size:21px;line-height:1.05;box-shadow:5px 5px 0 -1px rgba(255,255,255,.55),10px 10px 0 -2px rgba(255,255,255,.25)}
+.pack small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-top:6px}
+.pack .tag{position:absolute;top:10px;left:12px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.8}
+.pack.soon{background:transparent;border:2px dashed rgba(255,255,255,.45);box-shadow:none;color:rgba(255,255,255,.7);font-size:16px;justify-content:center;text-align:center;cursor:default}
+#home .row{display:flex;gap:10px}
+@media (orientation:landscape) and (max-height:540px){#home{gap:12px;padding-block:10px}#home h1{font-size:34px}#home .sub{display:none}.pack{width:112px;height:112px;font-size:18px}}
+#sback{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 16px;min-height:40px;font-weight:800}
+</style>
+<section id="home" class="scr on">
+  <h1>Heads Up</h1>
+  <p class="sub">Pick a pack</p>
+  <div class="packs" id="packs"></div>
+  <div class="row"><button id="histbtn" class="recbtn">History</button></div>
+  <p class="ver" id="ver"></p>
+</section>
+
+<style>
 #start{align-items:center;justify-content:center;gap:18px;text-align:center;padding-inline:20px}
-#start h1{font-weight:900;font-size:clamp(40px,11vw,76px);line-height:.95;margin:0;letter-spacing:-.02em}
+#start h1{font-weight:900;font-size:clamp(36px,10vw,68px);line-height:.95;margin:0;letter-spacing:-.02em}
 #start p{margin:0;opacity:.85;max-width:32ch}
 .lens{display:flex;gap:10px}
 .lens button{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:10px 18px;min-height:44px}
@@ -40,7 +61,7 @@ button{font:inherit;cursor:pointer}
 .ver{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font-size:13px;opacity:.6;margin:0}
 @media (orientation:landscape) and (max-height:540px){
 #start{gap:10px;padding-block:8px}
-#start h1{font-size:clamp(28px,7vh,40px)}#start h1 br{display:none}
+#start h1{font-size:clamp(28px,7vh,40px)}
 #start>p:first-of-type,.how{display:none}
 #go{padding:10px 40px;min-height:48px;font-size:20px}
 .lens button,.recbtn{padding:6px 14px;min-height:40px;font-size:15px}
@@ -48,15 +69,15 @@ button{font:inherit;cursor:pointer}
 }
 .tip{display:none;font-size:14px;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 14px;max-width:40ch}
 </style>
-<section id="start" class="scr on">
-  <h1>Heads Up<br>The Office</h1>
+<section id="start" class="scr">
+  <button id="sback">Back</button>
+  <h1 id="packname">The Office</h1>
   <p>Turn your phone sideways and hold it to your forehead. Your friends give clues.</p>
   <div class="lens" id="lens"><button data-s="60" class="sel">60 sec</button><button data-s="90">90 sec</button><button data-s="120">2 min</button></div>
   <button id="go">Start</button>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="recbtn" class="recbtn">Record video: on</button><button id="histbtn" class="recbtn">History</button></div>
+  <button id="recbtn" class="recbtn">Record video: on</button>
   <p class="how">Tilt the screen up to pass, down when you get it. Turn your sound on.</p>
   <p class="tip" id="tip">For true full screen: tap Share, then Add to Home Screen, and open it from the icon.</p>
-  <p class="ver" id="ver"></p>
 </section>
 
 <style>
@@ -108,10 +129,14 @@ button{font:inherit;cursor:pointer}
 .g li{padding:3px 0;font-size:15px;break-inside:avoid}
 .g li.y::before{content:"✓ ";color:#1f9e5a;font-weight:900}.g li.n{opacity:.55}.g li.n::before{content:"✗ ";color:#e8662a;font-weight:900}
 .empty{opacity:.6;text-align:center;margin-top:30px}
+.vbtn{margin-top:8px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:800;font-size:14px}
+.vnote{max-width:640px;margin:0 auto 8px;font-size:13px;opacity:.65}
 </style>
 <section id="hist" class="scr">
   <div class="top"><button id="hback">Back</button><h2>History</h2><button id="hclear">Clear</button></div>
+  <p class="vnote">The last 5 videos are kept on this phone. Save the ones you want to keep for good to Photos.</p>
   <div id="hlist"></div>
+  <div class="dlg" id="vdlg"><div class="box" style="width:min(560px,100%)"><video id="hvid" playsinline controls style="width:100%;border-radius:10px;background:#000;max-height:55vh"></video><button id="hvsave" style="background:var(--blue);color:#fff;border:0">Save to Photos</button><button id="hvdel" style="background:transparent;color:#c0392b;border:2px solid #c0392b">Delete video</button><button id="hvclose" style="background:transparent;color:var(--blue);border:2px solid var(--blue)">Close</button></div></div>
 </section>
 
 <section id="end" class="scr">
@@ -126,10 +151,11 @@ button{font:inherit;cursor:pointer}
 
 <script>
 {
-const W=["Michael Scott", "Dwight Schrute", "Jim Halpert", "Pam Beesly", "Ryan Howard", "Andy Bernard", "Angela Martin", "Kevin Malone", "Oscar Martinez", "Stanley Hudson", "Phyllis Vance", "Meredith Palmer", "Creed Bratton", "Kelly Kapoor", "Toby Flenderson", "Darryl Philbin", "Erin Hannon", "Jan Levinson", "Holly Flax", "Gabe Lewis", "Robert California", "Nellie Bertram", "David Wallace", "Roy Anderson", "Karen Filippelli", "Mose Schrute", "Todd Packer", "Bob Vance", "Deangelo Vickers", "Charles Miner", "Jo Bennett", "Hank the security guard", "The Senator", "Pete", "Clark", "Nate", "Cathy", "Cece", "Big Tuna", "Nard Dog", "Prison Mike", "Date Mike", "Michael Scarn", "Michael Klump", "Goldenface", "Sprinkles", "Scranton", "Dunder Mifflin", "Sabre", "Schrute Farms", "Vance Refrigeration", "The warehouse", "The break room", "The annex", "Conference room", "Reception desk", "Michael's office", "The parking lot", "Chili's", "Hooters", "Poor Richard's", "Cooper's", "Stamford", "Utica", "Nashua", "Buffalo", "Corporate in New York", "Cornell", "Florida", "Michael Scott Paper Company", "Prince Family Paper", "Staples", "Lake Scranton", "The roof", "World's Best Boss mug", "Dundie award", "Jim's teapot", "Stapler in Jell-O", "Dwight's bobblehead", "Schrute Bucks", "Stanley Nickels", "Beets", "Serenity candles", "Plasma TV", "George Foreman grill", "Michael's toupee", "Kevin's chili", "M&Ms", "Pretzels", "Crossword puzzle", "Nunchucks", "Ninja stars", "Pepper spray", "Fax machine", "Copier", "Shredder", "Paper", "Printer", "Golden ticket", "Sippy cup", "Pam's watercolors", "Cat in a filing cabinet", "Hay bales", "Belsnickel", "Recyclops", "Koi pond", "Party Planning Committee", "Finer Things Club", "Here Comes Treble", "Scrantonicity", "WUPHF", "Dunder Mifflin Infinity", "Hoberman sphere", "Mini cupcakes", "Nard Dog sweater vest", "Dwight's mustard shirt", "Michael's car", "Meredith's van", "Bob Vance's flowers", "Rabies", "Ping pong table", "Space heater", "Snowball fight", "Yogurt lid medal", "Diversity Day", "The Dundies", "Casino Night", "Fun Run", "Booze cruise", "Office Olympics", "Pretzel Day", "The Dinner Party", "Scott's Tots", "Threat Level Midnight", "Fire drill", "CPR training", "Stress Relief", "Safety Training", "Product Recall", "Beach Games", "Niagara", "Jim and Pam's wedding", "Michael and Holly's proposal", "Michael's goodbye", "Gas station proposal", "Basketball game", "Office Christmas party", "Secret Santa", "Yankee swap", "Michael's birthday", "Dwight's wedding", "Garden party", "Jury duty", "Job fair", "Paper airplane contest", "Murder mystery game", "Pam's art show", "Pam's coal walk", "Kevin's chili spill", "Asian Jim", "Dwight's speech", "Lazy Scranton", "Scranton Strangler", "Andy's boat", "Michael drives into the lake", "Parkour", "Stayin' Alive", "Talking head", "Documentary crew", "Prank on Dwight", "Regional manager", "Assistant to the regional manager", "Beet farmer", "Volunteer sheriff's deputy", "Paper salesman", "Receptionist", "Accountant", "HR", "Warehouse foreman", "Customer service"];
+const PACKS=[{id:"office",name:"The Office",tag:"TV",color:"#1b3f8f",words:["Michael Scott", "Dwight Schrute", "Jim Halpert", "Pam Beesly", "Ryan Howard", "Andy Bernard", "Angela Martin", "Kevin Malone", "Oscar Martinez", "Stanley Hudson", "Phyllis Vance", "Meredith Palmer", "Creed Bratton", "Kelly Kapoor", "Toby Flenderson", "Darryl Philbin", "Erin Hannon", "Jan Levinson", "Holly Flax", "Gabe Lewis", "Robert California", "Nellie Bertram", "David Wallace", "Roy Anderson", "Karen Filippelli", "Mose Schrute", "Todd Packer", "Bob Vance", "Deangelo Vickers", "Charles Miner", "Jo Bennett", "Hank the security guard", "The Senator", "Pete", "Clark", "Nate", "Cathy", "Cece", "Big Tuna", "Nard Dog", "Prison Mike", "Date Mike", "Michael Scarn", "Michael Klump", "Goldenface", "Sprinkles", "Scranton", "Dunder Mifflin", "Sabre", "Schrute Farms", "Vance Refrigeration", "The warehouse", "The break room", "The annex", "Conference room", "Reception desk", "Michael's office", "The parking lot", "Chili's", "Hooters", "Poor Richard's", "Cooper's", "Stamford", "Utica", "Nashua", "Buffalo", "Corporate in New York", "Cornell", "Florida", "Michael Scott Paper Company", "Prince Family Paper", "Staples", "Lake Scranton", "The roof", "World's Best Boss mug", "Dundie award", "Jim's teapot", "Stapler in Jell-O", "Dwight's bobblehead", "Schrute Bucks", "Stanley Nickels", "Beets", "Serenity candles", "Plasma TV", "George Foreman grill", "Michael's toupee", "Kevin's chili", "M&Ms", "Pretzels", "Crossword puzzle", "Nunchucks", "Ninja stars", "Pepper spray", "Fax machine", "Copier", "Shredder", "Paper", "Printer", "Golden ticket", "Sippy cup", "Pam's watercolors", "Cat in a filing cabinet", "Hay bales", "Belsnickel", "Recyclops", "Koi pond", "Party Planning Committee", "Finer Things Club", "Here Comes Treble", "Scrantonicity", "WUPHF", "Dunder Mifflin Infinity", "Hoberman sphere", "Mini cupcakes", "Nard Dog sweater vest", "Dwight's mustard shirt", "Michael's car", "Meredith's van", "Bob Vance's flowers", "Rabies", "Ping pong table", "Space heater", "Snowball fight", "Yogurt lid medal", "Diversity Day", "The Dundies", "Casino Night", "Fun Run", "Booze cruise", "Office Olympics", "Pretzel Day", "The Dinner Party", "Scott's Tots", "Threat Level Midnight", "Fire drill", "CPR training", "Stress Relief", "Safety Training", "Product Recall", "Beach Games", "Niagara", "Jim and Pam's wedding", "Michael and Holly's proposal", "Michael's goodbye", "Gas station proposal", "Basketball game", "Office Christmas party", "Secret Santa", "Yankee swap", "Michael's birthday", "Dwight's wedding", "Garden party", "Jury duty", "Job fair", "Paper airplane contest", "Murder mystery game", "Pam's art show", "Pam's coal walk", "Kevin's chili spill", "Asian Jim", "Dwight's speech", "Lazy Scranton", "Scranton Strangler", "Andy's boat", "Michael drives into the lake", "Parkour", "Stayin' Alive", "Talking head", "Documentary crew", "Prank on Dwight", "Regional manager", "Assistant to the regional manager", "Beet farmer", "Volunteer sheriff's deputy", "Paper salesman", "Receptionist", "Accountant", "HR", "Warehouse foreman", "Customer service"]}];
+let pack=PACKS[0],W=pack.words;
 const $=id=>document.getElementById(id);
 let cd=null,exiting=false,dur=60,deck=[],i=0,score=0,left=0,tm=null,log=[],busy=false;
-const show=s=>["start","play","end","hist"].forEach(x=>$(x).classList.toggle("on",x===s));
+const show=s=>["home","start","play","end","hist"].forEach(x=>$(x).classList.toggle("on",x===s));
 $("lens").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;dur=+b.dataset.s;[...$("lens").children].forEach(x=>x.classList.toggle("sel",x===b))});
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 const next=()=>{if(i>=deck.length){deck=shuffle(W);i=0}$("word").textContent=deck[i];ov={t:deck[i],bg:"#1b3f8f"};fit()};
@@ -169,7 +195,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v1.9";$("ver").textContent=VER;
+const VER="v2.0";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -196,7 +222,7 @@ async function camStart(){
     const mt=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported?.(m));
     chunks=[];rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined);
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    rec.onstop=()=>{vblob=new Blob(chunks,{type:rec.mimeType||mt||"video/mp4"});if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(vblob);$("vid").src=vurl;$("vbox").style.display="block";$("vmsg").textContent="";if(exiting)dlgShow("Save this round's video?",true)};
+    rec.onstop=()=>{vblob=new Blob(chunks,{type:rec.mimeType||mt||"video/mp4"});if(gameId&&vblob.size)vStore(gameId,vblob);if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(vblob);$("vid").src=vurl;$("vbox").style.display="block";$("vmsg").textContent="";if(exiting)dlgShow("Save this round's video?",true)};
     rec.start(1000);
   }catch(e){cam=null;rec=null}
 }
@@ -204,9 +230,18 @@ function camStop(){
   try{if(rec&&rec.state!=="inactive")rec.stop()}catch(e){}
   setTimeout(()=>{cancelAnimationFrame(raf);cam?.getTracks().forEach(t=>t.stop());cam=null},300);
 }
-async function saveVideo(){
-  if(!vblob)return;
-  const ext=vblob.type.includes("mp4")?"mp4":"webm",f=new File([vblob],"heads-up-office."+ext,{type:vblob.type});
+const VMAX=5;
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("hu",1);r.onupgradeneeded=()=>r.result.createObjectStore("v",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const vtx=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{const t=db.transaction("v",mode),q=fn(t.objectStore("v"));t.oncomplete=()=>res(q?q.result:undefined);t.onerror=()=>rej(t.error)})};
+const vKeys=()=>vtx("readonly",st=>st.getAllKeys()).catch(()=>[]);
+const vGet=id=>vtx("readonly",st=>st.get(id)).catch(()=>null);
+const vDel=id=>vtx("readwrite",st=>st.delete(id)).catch(()=>{});
+const vClear=()=>vtx("readwrite",st=>st.clear()).catch(()=>{});
+async function vStore(id,blob){try{try{navigator.storage?.persist?.()}catch(e){}await vtx("readwrite",st=>st.put({id,blob,type:blob.type}));const k=(await vKeys()).sort((a,b)=>b-a);for(const old of k.slice(VMAX))await vDel(old)}catch(e){}}
+async function saveVideo(){return saveBlob(vblob)}
+async function saveBlob(blob){
+  if(!blob)return;const vblob=blob,vurl=URL.createObjectURL(blob);
+  const ext=vblob.type.includes("mp4")?"mp4":"webm",f=new File([vblob],"heads-up-"+pack.id+"."+ext,{type:vblob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}
   const a=document.createElement("a");a.href=vurl;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
   $("vmsg").textContent="If nothing happened, press and hold the video to save it.";
@@ -228,10 +263,10 @@ function mark(ok){
   const p=$("play");p.classList.add(ok?"ok":"pass");$("word").textContent=ok?"Correct!":"Pass";fit();buzz(ok?60:[30,40,30]);(ok?sfx.ok:sfx.pass)();ov={t:ok?"Correct! "+deck[i]:"Pass: "+deck[i],bg:ok?"#1f9e5a":"#e8662a"};
   setTimeout(()=>{p.classList.remove("ok","pass");i++;next();busy=false;base=uz;},650);
 }
-const HK="hu-history";
+const HK="hu-history";let gameId=0;
 const hLoad=()=>{try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return[]}};
 const hSave=a=>{try{localStorage.setItem(HK,JSON.stringify(a.slice(0,50)))}catch(e){}};
-const logGame=early=>{if(!log.length)return;const a=hLoad();a.unshift({d:Date.now(),s:score,n:log.length,len:dur,e:!!early,c:log.map(([w,ok])=>[w,ok?1:0])});hSave(a)};
+const logGame=early=>{if(!log.length)return;const a=hLoad();gameId=Date.now();a.unshift({d:gameId,p:pack.name,s:score,n:log.length,len:dur,e:!!early,c:log.map(([w,ok])=>[w,ok?1:0])});hSave(a)};
 function hRender(){
   const a=hLoad(),el=$("hlist");el.innerHTML="";
   if(!a.length){const p=document.createElement("p");p.className="empty";p.textContent="No games yet. Play a round and it'll show up here.";el.appendChild(p);return}
@@ -239,17 +274,29 @@ function hRender(){
     const box=document.createElement("div");box.className="g";
     const b=document.createElement("button"),l=document.createElement("span"),r=document.createElement("span");
     const dt=new Date(g.d);l.textContent=dt.toLocaleDateString(undefined,{month:"short",day:"numeric"})+", "+dt.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
-    const sm=document.createElement("small");sm.textContent="  "+(g.len>=120?"2 min":g.len+" sec")+(g.e?" · ended early":"");l.appendChild(sm);
+    const sm=document.createElement("small");sm.textContent="  "+(g.p?g.p+" · ":"")+(g.len>=120?"2 min":g.len+" sec")+(g.e?" · ended early":"");l.appendChild(sm);
     r.textContent=g.s+" / "+g.n+" correct";b.append(l,r);
     const ul=document.createElement("ul");g.c.forEach(([w,ok])=>{const li=document.createElement("li");li.className=ok?"y":"n";li.textContent=w;ul.appendChild(li)});
     b.addEventListener("click",()=>box.classList.toggle("open"));
-    box.append(b,ul);el.appendChild(box);
+    box.append(b,ul);box.dataset.id=g.d;el.appendChild(box);
   });
+  vKeys().then(keys=>{keys.forEach(id=>{const box=el.querySelector('[data-id="'+id+'"]');if(!box)return;const vb=document.createElement("button");vb.className="vbtn";vb.textContent="Watch video";vb.addEventListener("click",()=>openVid(id));box.appendChild(vb)})});
 }
+let hvId=0,hvBlob=null,hvUrl=null;
+async function openVid(id){const r=await vGet(id);if(!r)return;hvId=id;hvBlob=r.blob;if(hvUrl)URL.revokeObjectURL(hvUrl);hvUrl=URL.createObjectURL(r.blob);$("hvid").src=hvUrl;$("vdlg").style.display="flex"}
+const closeVid=()=>{$("hvid").pause();$("vdlg").style.display="none"};
+$("hvclose").addEventListener("click",closeVid);
+$("hvsave").addEventListener("click",()=>saveBlob(hvBlob));
+$("hvdel").addEventListener("click",async()=>{const b=$("hvdel");if(b.textContent==="Delete video"){b.textContent="Tap again to delete";setTimeout(()=>b.textContent="Delete video",3000);return}b.textContent="Delete video";await vDel(hvId);closeVid();hRender()});
 let clrT=null;
 $("histbtn").addEventListener("click",()=>{hRender();$("hclear").textContent="Clear";show("hist")});
-$("hback").addEventListener("click",()=>show("start"));
-$("hclear").addEventListener("click",()=>{const b=$("hclear");if(b.textContent==="Clear"){b.textContent="Tap again to clear";clearTimeout(clrT);clrT=setTimeout(()=>b.textContent="Clear",3000);return}clearTimeout(clrT);try{localStorage.removeItem(HK)}catch(e){}b.textContent="Clear";hRender()});
+$("hback").addEventListener("click",()=>show("home"));
+$("hclear").addEventListener("click",()=>{const b=$("hclear");if(b.textContent==="Clear"){b.textContent="Tap again to clear";clearTimeout(clrT);clrT=setTimeout(()=>b.textContent="Clear",3000);return}clearTimeout(clrT);try{localStorage.removeItem(HK)}catch(e){}vClear().then(hRender);b.textContent="Clear"});
+const packsEl=$("packs");
+PACKS.forEach(p=>{const b=document.createElement("button");b.className="pack";b.style.background=p.color;const tg=document.createElement("span");tg.className="tag";tg.textContent=p.tag;b.append(tg,document.createTextNode(p.name));const sm=document.createElement("small");sm.textContent=p.words.length+" cards";b.appendChild(sm);
+  b.addEventListener("click",()=>{pack=p;W=p.words;document.documentElement.style.setProperty("--blue",p.color);$("packname").textContent=p.name;show("start")});packsEl.appendChild(b)});
+{const b=document.createElement("div");b.className="pack soon";b.textContent="More packs coming";packsEl.appendChild(b)}
+$("sback").addEventListener("click",()=>show("home"));
 function finish(){
   logGame(false);
   clearInterval(tm);tm=null;buzz(300);sfx.end();
