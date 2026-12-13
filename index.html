@@ -202,27 +202,31 @@ const sfx={
   go:()=>{noise(.35,0,500,3500,.18);bell(1175,.7,.05,.16);bell(1568,.9,.12,.14);bell(2093,1,.19,.08)},
   end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12);clap(.5,2.4)}
 };
-let tiltOn=false,armed=true,base=null,uz=0,sz=null;
+let tiltOn=false,armed=true,base=null,uz=0,sz=null,lvlT=0;
 let holdDir=0,holdT=0;
-// Tilt tuning: TRIG ~24deg from your starting angle, hold HOLD ms, then come back within REARM (~15deg) for the next one.
-const TRIG=.4,REARM=.26,HOLD=80;
+// Tilt tuning, in real degrees from your starting angle (same for up and down):
+// TRIG = how far to tilt, HOLD = ms to hold it, REARM = how close to level you must come back, LEVEL = ms you must stay level before the next tilt counts.
+const TRIG=24,REARM=14,HOLD=80,LEVEL=150;
 const onOri=e=>{
   if(e.beta==null||e.gamma==null)return;tiltOn=true;
   const r=Math.PI/180;uz=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
-  sz=sz===null?uz:sz+(uz-sz)*.5; // light smoothing: kills single-frame spikes, ~1 frame of lag
+  const ang=Math.asin(Math.max(-1,Math.min(1,uz)))/r; // screen angle: + facing up, - facing down
+  sz=sz===null?ang:sz+(ang-sz)*.5; // light smoothing: ignores one-frame jolts
   if(!tm||busy)return;
   if(base===null)base=sz;
   const d=sz-base,now=performance.now();
-  if(!armed){if(Math.abs(d)<REARM){armed=true;holdDir=0}return}
-  if(Math.abs(d)<.12)base+=(sz-base)*.02; // slowly follow your head while level, never while tilted
+  if(!armed){
+    if(Math.abs(d)<REARM){if(!lvlT)lvlT=now;if(now-lvlT>=LEVEL){armed=true;holdDir=0;lvlT=0}}else lvlT=0;
+    return}
+  if(Math.abs(d)<6)base+=(sz-base)*.02; // slowly follow your head while level, never while tilted
   const dir=d>TRIG?-1:d<-TRIG?1:0;
   if(!dir){holdDir=0;return}
   if(dir!==holdDir){holdDir=dir;holdT=now;return}
-  if(now-holdT>=HOLD){armed=false;holdDir=0;mark(dir>0)}
+  if(now-holdT>=HOLD){armed=false;holdDir=0;lvlT=0;mark(dir>0)}
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v3.3";$("ver").textContent=VER;
+const VER="v3.4";$("ver").textContent=VER;
 // Auto-update: if GitHub has a newer version than this cached copy, load it (the iPhone app caches pages ~10 min).
 const updCheck=()=>{try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&!tm){const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;u.searchParams.set("v",m[1]);location.replace(u.toString())}}).catch(()=>{})}catch(e){}};
 updCheck();document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});
