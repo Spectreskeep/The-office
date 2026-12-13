@@ -124,14 +124,17 @@ let nb=null;
 const noise=(d,at,f0,f1,vol)=>{if(!ac)return;try{if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const c=nb.getChannelData(0);for(let k=0;k<c.length;k++)c[k]=Math.random()*2-1}const t=ac.currentTime+at,s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;bp.type="bandpass";bp.Q.value=.8;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,d*.35,vol,d);s.connect(bp).connect(g).connect(OUT);s.start(t);s.stop(t+d)}catch(e){}};
 const wood=(f,at=0,vol=.16)=>{if(!ac)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.82,t+.08);env(g,t,.003,vol,.09);o.connect(g).connect(OUT);o.start(t);o.stop(t+.1)}catch(e){}};
 const pad=(fs,at=0,d=1.4,vol=.12)=>{if(!ac)return;try{const t=ac.currentTime+at;fs.forEach(f=>{[0,3].forEach(det=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;o.detune.value=det;env(g,t,.06,vol,d);o.connect(g).connect(OUT);o.start(t);o.stop(t+d+.05)})})}catch(e){}};
+const roll=(d,at=0)=>{if(!ac)return;for(let k=0;k<d*22;k++){const v=.04+.08*(k/(d*22));noise(.06,at+k/22,1800,900,v)}};
+const clap=(at=0,d=2.2)=>{if(!ac)return;for(let k=0;k<d*45;k++){const tt=at+Math.random()*d,f=900+Math.random()*1800,fade=1-(tt-at)/d;noise(.05,tt,f,f*1.3,.07*fade+.01)}};
 let tock=false;
 const sfx={
+  intro:()=>{[523,659,784].forEach((f,k)=>bell(f,.35,k*.11,.15));pad([523,659,784,1047],.36,1.1,.08);bell(1568,1,.38,.1);noise(.6,.3,6000,9000,.05)},
   ok:()=>{bell(1047,.6,0,.16);bell(1319,.6,.08,.16);bell(1568,.9,.16,.18)},
   pass:()=>{noise(.5,0,1800,250,.22);bell(440,.5,.04,.1,.75)},
   tick:()=>{tock=!tock;wood(tock?1100:850)},
   count:()=>bell(784,.45,0,.16),
-  go:()=>{bell(1175,.7,0,.16);bell(1568,.9,.07,.14)},
-  end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12)}
+  go:()=>{noise(.35,0,500,3500,.18);bell(1175,.7,.05,.16);bell(1568,.9,.12,.14);bell(2093,1,.19,.08)},
+  end:()=>{pad([262,330,392],0,1.6,.1);bell(523,1.4,.05,.12);clap(.5,2.4)}
 };
 let tiltOn=false,armed=true,base=null,uz=0;
 const onOri=e=>{
@@ -145,7 +148,7 @@ const onOri=e=>{
 };
 window.addEventListener("deviceorientation",onOri);
 const askTilt=async()=>{try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}};
-const VER="v1.7";$("ver").textContent=VER;
+const VER="v1.8";$("ver").textContent=VER;
 let recOn=true,cam=null,rec=null,chunks=[],vurl=null,vblob=null,raf=0,ov={t:"",bg:"#1b3f8f"};
 try{recOn=localStorage.getItem("hu-rec")!=="off"}catch(e){}
 const recLbl=()=>$("recbtn").textContent="Record video: "+(recOn?"on":"off");recLbl();
@@ -212,13 +215,13 @@ function finish(){
   show("end");
 }
 async function start(){
-  audio();askTilt();$("vbox").style.display="none";vblob=null;ov={t:"Get ready",bg:"#1b3f8f"};
+  audio();askTilt();sfx.intro();$("vbox").style.display="none";vblob=null;ov={t:"Get ready",bg:"#1b3f8f"};
   try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{})}catch(e){}
   deck=shuffle(W);i=0;score=0;log=[];left=dur;busy=false;
   $("sc").textContent=0;$("t").textContent=left;$("word").textContent="";
   show("play");$("count").textContent="";$("count").style.display="flex";
   await camStart();
-  const c=$("count");c.style.display="flex";let n=3;c.textContent=n;sfx.count();
+  const c=$("count");c.style.display="flex";let n=3;c.textContent=n;sfx.count();roll(2.9,.1);
   cd=setInterval(()=>{n--;if(n>0){c.textContent=n;sfx.count();return}clearInterval(cd);c.style.display="none";sfx.go();base=null;armed=true;next();
     $("zp").textContent=tiltOn?"Tilt up to pass":"Tilt not detected: allow Motion access when asked";$("zc").textContent=tiltOn?"Tilt down for correct":"";
     tm=setInterval(()=>{left--;$("t").textContent=left;if(left<=10&&left>0){sfx.tick();setTimeout(()=>{if(tm)sfx.tick()},500)}if(left<=0)finish()},1000)},1000);
